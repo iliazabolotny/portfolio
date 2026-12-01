@@ -4,12 +4,16 @@ import { Profile } from './models/profile.model';
 import { ExperienceService } from '../experience/experience.service';
 import {Experience} from "../experience/models/experience.model";
 import {CreateExperienceInput, UpdateExperienceInput} from "../experience/dto/experience.input";
+import {Project} from "../projects/models/project.model";
+import {CreateProjectInput, UpdateProjectInput} from "../projects/dto/project.input";
+import {ProjectsService} from "../projects/projects.service";
 
 @Resolver(() => Profile)
 export class ProfileResolver {
   constructor(
     private readonly profiles: ProfileService,
     private readonly experience: ExperienceService,
+    private readonly projects: ProjectsService
   ) {}
 
   @Query(() => Profile, { name: 'profile'})
@@ -34,5 +38,24 @@ export class ProfileResolver {
   @Mutation(() => Experience)
   deleteExperience(@Args('id', { type: () => ID }) id: string) {
     return this.experience.remove(id);
+  }
+
+  @Mutation(() => Project)
+  async createProject(@Args('input') input: CreateProjectInput) {
+    const profile = await this.profiles.getProfile();
+    return this.projects.create(profile.id, input);
+  }
+
+  @Mutation(() => Project)
+  updateProject(
+      @Args('id', { type: () => ID }) id: string,
+      @Args('input') input: UpdateProjectInput,
+  ) {
+    return this.projects.update(id, input);
+  }
+
+  @Mutation(() => Project)
+  deleteProject(@Args('id', { type: () => ID }) id: string) {
+    return this.projects.remove(id);
   }
 }
