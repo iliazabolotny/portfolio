@@ -1,4 +1,4 @@
-import {Resolver, Query, Mutation, Args, ID} from '@nestjs/graphql';
+import {Resolver, Query, Mutation, Args, ID, ResolveField, Parent} from '@nestjs/graphql';
 import { ProfileService } from './profile.service';
 import { Profile } from './models/profile.model';
 import { ExperienceService } from '../experience/experience.service';
@@ -7,19 +7,32 @@ import {CreateExperienceInput, UpdateExperienceInput} from "../experience/dto/ex
 import {Project} from "../projects/models/project.model";
 import {CreateProjectInput, UpdateProjectInput} from "../projects/dto/project.input";
 import {ProjectsService} from "../projects/projects.service";
+import {Skill} from "../skills/models/skill.model";
+import {SkillsService} from "../skills/skills.service";
+import {CreateSkillInput, UpdateSkillInput} from "../skills/dto/skill.input";
 
 @Resolver(() => Profile)
 export class ProfileResolver {
   constructor(
     private readonly profiles: ProfileService,
     private readonly experience: ExperienceService,
-    private readonly projects: ProjectsService
+    private readonly projects: ProjectsService,
+    private readonly skills: SkillsService
   ) {}
 
   @Query(() => Profile, { name: 'profile'})
   profile() {
      return this.profiles.getProfile(); 
   }
+
+  @ResolveField(() => [Skill], { name: 'skills' })
+  skillsList(@Parent() profile: Profile) { return this.skills.findByProfile(profile.id); }
+
+  @ResolveField(() => [Experience], { name: 'experience' })
+  experienceList(@Parent() profile: Profile) { return this.experience.findByProfile(profile.id); }
+
+  @ResolveField(() => [Project], { name: 'projects' })
+  projectsList(@Parent() profile: Profile) { return this.projects.findByProfile(profile.id); }
 
   @Mutation(() => Experience)
   async createExperience(@Args('createExperienceInput') input: CreateExperienceInput) {
@@ -49,7 +62,7 @@ export class ProfileResolver {
   @Mutation(() => Project)
   updateProject(
       @Args('id', { type: () => ID }) id: string,
-      @Args('input') input: UpdateProjectInput,
+      @Args('updateProjectInput') input: UpdateProjectInput,
   ) {
     return this.projects.update(id, input);
   }
@@ -57,5 +70,24 @@ export class ProfileResolver {
   @Mutation(() => Project)
   deleteProject(@Args('id', { type: () => ID }) id: string) {
     return this.projects.remove(id);
+  }
+
+  @Mutation(() => Skill)
+  async createSkill(@Args('createSkillInput') input: CreateSkillInput) {
+    const profile = await this.profiles.getProfile();
+    return this.skills.create(profile.id, input);
+  }
+
+  @Mutation(() => Skill)
+  updateSkill(
+      @Args('id', { type: () => ID }) id: string,
+      @Args('updateSkillInput') input: UpdateSkillInput,
+  ) {
+    return this.skills.update(id, input);
+  }
+
+  @Mutation(() => Skill)
+  deleteSkill(@Args('id', { type: () => ID }) id: string) {
+    return this.skills.remove(id);
   }
 }

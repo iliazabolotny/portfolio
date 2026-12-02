@@ -11,16 +11,16 @@ export class ExperienceService {
   }
 
   async update(id: string, input: UpdateExperienceInput) {
-    await this.ensureExists(id);
+    await this.itemExists(id);
     return this.prisma.experience.update({ where: { id }, data: input });
   }
 
   async remove(id: string) {
-    await this.ensureExists(id);
+    await this.itemExists(id);
     return this.prisma.experience.delete({ where: { id } });
   }
 
-  private async ensureExists(id: string) {
+  private async itemExists(id: string) {
     const item = await this.prisma.experience.findUnique({ where: { id } });
     if (!item) throw new NotFoundException(`This experience was not found ${id}`);
   }
