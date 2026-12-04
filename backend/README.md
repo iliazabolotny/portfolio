@@ -25,30 +25,6 @@
 
 Использован NestJS GraphQL в code-first режиме: GraphQL-схема генерируется из декорированных классов. Это сохраняет типизацию TypeScript и уменьшает расхождение между типами и схемой. Для локальной разработки включён Apollo Sandbox через landing page plugin Apollo Server.
 
-## Запуск через Docker
-
-Требуются Docker Desktop и Docker Compose.
-
-```bash
-docker compose up --build
-```
-
-После запуска:
-
-- Apollo Sandbox: <http://localhost:4000/graphql>
-
-Остановить контейнеры:
-
-```bash
-docker compose down
-```
-
-Удалить также данные БД:
-
-```bash
-docker compose down -v
-```
-
 ## Локальный запуск
 
 Нужны Node.js 20 и выше, Docker с PostgreSQL.
@@ -59,12 +35,12 @@ docker compose down -v
    npm install
    ```
 
-2. Создайте `.env` на основе `.env.example`.
+2. Создайте `.env` на основе `.env.backend.example`.
 
 3. Запустите только PostgreSQL:
 
    ```bash
-   docker compose up -d db
+   docker compose up -d postgres
    ```
 
 4. Сгенерируйте Prisma Client и примените миграции:
