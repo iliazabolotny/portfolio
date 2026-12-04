@@ -1,33 +1,31 @@
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: portfolio-postgres
+  postgres:
+    image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: portfolio
-      POSTGRES_PASSWORD: portfolio_secret
-      POSTGRES_DB: portfolio_db
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 8s
+      retries: 10
 
-  api:
-    build: .
-    container_name: portfolio-api
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://portfolio:portfolio_secret@db:5432/portfolio_db?schema=public
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       PORT: 4000
     ports:
       - "4000:4000"
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
 
 volumes:
